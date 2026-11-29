@@ -9,12 +9,13 @@ const AiRequirements = {
   activeStream: null,
 
   // Only active reqs are returned; commented-out ones are ignored (issue #2541).
+  // Quality requirements compare alternative designs rather than describe behaviour, so they are left out.
   // implemented: an active implementsReq already names the requirement (issue #2485).
   parseRequirements(umpleCode) {
     const { blocks, implementedIds } = AiTextUtils.scanRequirements(umpleCode);
     return blocks
-      .filter(block => block.id && block.text)
-      .map(({ id, text }) => ({ id, text, implemented: implementedIds.has(id) }));
+      .filter(block => block.id && block.text && block.language !== "quality")
+      .map(({ id, language, text }) => ({ id, language, text, implemented: implementedIds.has(id) }));
   },
 
   // The model part of the editor text, before UmpleOnline's layout section
@@ -30,8 +31,10 @@ const AiRequirements = {
     TabControl.getCurrentHistory().save(editor.state.doc.toString(), "aiGeneration");
   },
 
+  // Keeps the requirement's type, e.g. req US1 userStory { ... }
   formatRequirementBlock(requirement) {
-    return `req ${requirement.id} {\n  ${requirement.text}\n}`;
+    const language = requirement.language ? ` ${requirement.language}` : "";
+    return `req ${requirement.id}${language} {\n  ${requirement.text}\n}`;
   },
 
   // Replaces only the part of the editor text that differs, so the rest of the editor is kept

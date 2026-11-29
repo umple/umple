@@ -5,6 +5,11 @@
 // AI Requirements Dialog - Dialog UI for requirements generation
 
 const RequirementsDialog = {
+  // Shows the requirement type after its ID, e.g. "US1 (userStory)"
+  formatRequirementLabel(requirement) {
+    return requirement.language ? `${requirement.id} (${requirement.language})` : requirement.id;
+  },
+
   getRequirementsOutputArea(dialog = null) {
     if (dialog && typeof dialog.querySelector === "function") {
       return dialog.querySelector("#requirementsOutputArea");
@@ -99,7 +104,7 @@ const RequirementsDialog = {
     display.className = "requirement-display";
 
     const strong = document.createElement("strong");
-    strong.textContent = requirement.id;
+    strong.textContent = this.formatRequirementLabel(requirement);
     display.appendChild(strong);
 
     const textDiv = document.createElement("div");
@@ -263,7 +268,9 @@ const RequirementsDialog = {
       const id = dialog.querySelector("#modifyReqId")?.value || "";
       const text = (dialog.querySelector("#modifyReqText")?.value || "").trim();
       const previous = requirements.find(r => r.id === id) || null;
-      return { mode, requirement: { id, text, implemented: !!previous?.implemented }, previous };
+      // The type is kept, so a modified userStory, useCase or ears requirement stays one
+      const language = previous?.language || "";
+      return { mode, requirement: { id, language, text, implemented: !!previous?.implemented }, previous };
     }
     return { mode, requirements: this.getSelectedRequirements(dialog, requirements) };
   },
@@ -275,7 +282,8 @@ const RequirementsDialog = {
     }
     const { id, text } = action.requirement;
     if (!text) return "Please type the requirement";
-    if (/[{}]/.test(text)) return "The requirement text cannot contain { or }";
+    // Clauses such as who { ... } are allowed, as long as every { has its }
+    if (AiTextUtils.findClosingBrace(`${text}}`, 0) !== text.length) return "Every { in the requirement needs a matching }";
     if (action.mode === "new") {
       if (!/^\w+(?:[-_]\w+)*$/.test(id)) return "Please give an ID made of letters, digits, - or _ (for example R4)";
       if (requirements.some(r => r.id === id)) return `A requirement with ID ${id} already exists`;
@@ -364,7 +372,7 @@ const RequirementsDialog = {
       const span = document.createElement("span");
       span.className = "requirement-summary";
       const strong = document.createElement("strong");
-      strong.textContent = req.id;
+      strong.textContent = this.formatRequirementLabel(req);
       span.appendChild(strong);
       const summaryText = req.text.substring(0, 100) + (req.text.length > 100 ? "..." : "");
       const linkifiedNode = document.createElement("span");
@@ -453,7 +461,7 @@ const RequirementsDialog = {
       this.renderTextWithLinks(displayDiv, "No requirements selected");
     } else {
       const selectedReqs = requirements.filter(r => selectedIds.includes(r.id));
-      const content = selectedReqs.map(r => `${r.id}: ${r.text}`).join("\n\n");
+      const content = selectedReqs.map(r => `${this.formatRequirementLabel(r)}: ${r.text}`).join("\n\n");
       this.renderTextWithLinks(displayDiv, content);
     }
   },
