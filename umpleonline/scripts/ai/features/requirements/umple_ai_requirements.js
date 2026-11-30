@@ -51,14 +51,19 @@ const AiRequirements = {
     this.replaceEditorText(from, docText.length - end, text.slice(from, text.length - end));
   },
 
-  // The text with the requirement of "New" or "Modify": the req block with its ID gets the new wording,
-  // or "New" adds it at the top of the model; null if "Modify" can no longer find it (issue #2485)
+  // The text with the requirement of "New" or "Modify": "New" adds it at the top of the model, and
+  // "Modify" gives the req block with its ID and type the new wording; null if the ID of "New" is
+  // already used or "Modify" can no longer find its block (issue #2485)
   withRequirementEdit(docText, action) {
-    const block = AiTextUtils.findRequirementBlocks(docText.slice(0, this.getModelEnd(docText)))
-      .find(b => b.id === action.requirement.id);
+    const { id, language = "" } = action.requirement;
+    const blocks = AiTextUtils.findRequirementBlocks(docText.slice(0, this.getModelEnd(docText)));
     const reqBlock = this.formatRequirementBlock(action.requirement);
-    if (block) return docText.slice(0, block.start) + reqBlock + docText.slice(block.end);
-    return action.mode === "new" ? `${reqBlock}\n\n${docText}` : null;
+    if (action.mode === "new") {
+      return blocks.some(b => b.id === id) ? null : `${reqBlock}\n\n${docText}`;
+    }
+    // A quality section can share the ID of the requirement it qualifies, so the type must match too
+    const block = blocks.find(b => b.id === id && (b.language || "") === language);
+    return block ? docText.slice(0, block.start) + reqBlock + docText.slice(block.end) : null;
   },
 
   // New and Modify change the editor before generating. Each Generate starts again from the text the
@@ -166,7 +171,10 @@ const AiRequirements = {
     let mode = "insert";
     if (action.mode === "new" || action.mode === "modify") {
       if (!this.applyRequirementEdit(dialog, action)) {
-        RequirementsDialog.setStatusMessage(statusDiv, "Error", `Requirement ${action.requirement.id} is no longer in the editor`, "#DD0033");
+        const message = action.mode === "new"
+          ? `A requirement with ID ${action.requirement.id} is already in the model`
+          : `Requirement ${action.requirement.id} is no longer in the editor`;
+        RequirementsDialog.setStatusMessage(statusDiv, "Error", message, "#DD0033");
         return;
       }
       selectedReqs = [action.requirement];

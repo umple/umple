@@ -170,12 +170,12 @@ const RequirementsDialog = {
     container.appendChild(this.createModifyRequirementForm(requirements));
   },
 
-  // The next free ID following the existing ones: R01, R02 -> R03; none -> R1
+  // The next free ID following the plain requirements (New adds a plain one): R01, R02 -> R03; none -> R1
   nextRequirementId(requirements) {
     let prefix = null;
     let width = 1;
     let max = 0;
-    requirements.forEach(r => {
+    requirements.filter(r => !r.language).forEach(r => {
       const match = /^(.*?)(\d+)$/.exec(r.id);
       if (!match || (prefix !== null && match[1] !== prefix)) return;
       prefix = match[1];
@@ -282,8 +282,9 @@ const RequirementsDialog = {
     }
     const { id, text } = action.requirement;
     if (!text) return "Please type the requirement";
-    // Clauses such as who { ... } are allowed, as long as every { has its }
-    if (AiTextUtils.findClosingBrace(`${text}}`, 0) !== text.length) return "Every { in the requirement needs a matching }";
+    // Clauses such as who { ... } are allowed, as long as every { has its }. Checked as the block is
+    // written, with its closing brace on the next line, so the // of a URL does not hide that brace
+    if (AiTextUtils.findClosingBrace(`${text}\n}`, 0) !== text.length + 1) return "Every { in the requirement needs a matching }";
     if (action.mode === "new") {
       if (!/^\w+(?:[-_]\w+)*$/.test(id)) return "Please give an ID made of letters, digits, - or _ (for example R4)";
       if (requirements.some(r => r.id === id)) return `A requirement with ID ${id} already exists`;
