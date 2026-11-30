@@ -6,8 +6,29 @@
 <script src="../../scripts/jquery/jquery-3.6.3.min.js"></script>
 <script src="../../scripts/mousetrap.min.js"></script>
 <script src="../../scripts/inlineeditor.js"></script>
-<script src="../../scripts/umple_action.js"></script>
-<script src="../../scripts/umple_action_gvdiagram.js"></script>
+<script src="../../scripts/core/umple_action_core.js"></script>
+<script src="../../scripts/core/umple_action_shortcuts.js"></script>
+<script src="../../scripts/loading/umple_action_load_save.js"></script>
+<script src="../../scripts/loading/umple_action_examples.js"></script>
+<script src="../../scripts/tasks/umple_action_tasks.js"></script>
+<script src="../../scripts/editor/umple_action_typing.js"></script>
+<script src="../../scripts/editor/umple_action_caret.js"></script>
+<script src="../../scripts/editor/umple_action_selection.js"></script>
+<script src="../../scripts/editor/umple_action_reindent.js"></script>
+<script src="../../scripts/diagram/umple_action_diagram_type.js"></script>
+<script src="../../scripts/diagram/umple_action_diagram_update.js"></script>
+<script src="../../scripts/diagram/umple_action_view_options.js"></script>
+<script src="../../scripts/diagram/umple_action_diagram_selection.js"></script>
+<script src="../../scripts/diagram/umple_action_editable_diagram.js"></script>
+<script src="../../scripts/graphviz/umple_action_gv_class_menu.js"></script>
+<script src="../../scripts/graphviz/umple_action_gv_association_menu.js"></script>
+<script src="../../scripts/graphviz/umple_action_gv_attribute_menu.js"></script>
+<script src="../../scripts/graphviz/umple_action_gv_position.js"></script>
+<script src="../../scripts/graphviz/umple_action_gv_state_menu.js"></script>
+<script src="../../scripts/graphviz/umple_action_gv_transition_menu.js"></script>
+<script src="../../scripts/codegen/umple_action_codegen.js"></script>
+<script src="../../scripts/codegen/umple_action_export.js"></script>
+<script src="../../scripts/graphviz/umple_action_gvdiagram.js"></script>
 <h1>GraphViz association-class menus</h1>
 <pre id="results"></pre>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
@@ -132,6 +153,30 @@ check('declaration matching', () => {
   assert(Action.getGvClassCode('Ticket').startsWith('associationClass Ticket'), 'Association class not found');
   assert(!Action.getGvClassCode('Tick'), 'Class name matched only a prefix');
 });
+// Exercise actual insertion, including all SVG node shapes and listener cleanup.
+for (const target of ['junction', 'class-box', 'class-name', 'ordinary-class']) {
+  check('add association to ' + target, () => {
+    let text = source;
+    let saves = 0;
+    Page.codeMirrorEditor6 = {
+      state: {doc: {toString: () => text, get length() { return text.length; }}},
+      dispatch: ({changes}) => { text = changes.insert; }
+    };
+    Page.getUmpleCode = () => text;
+    window.TabControl = {getCurrentHistory: () => ({save: () => { saves++; }})};
+    const block = Action.getGvClassCode('Performance');
+    Action.addAssociationGv(block, 'Performance');
+    document.getElementById(target).dispatchEvent(new MouseEvent('mousedown', {bubbles: true}));
+    const owner = target === 'ordinary-class' ? 'Performance' : 'Ticket';
+    assert(text.includes('* -> 1 ' + owner + ';'), 'Missing target class name');
+    assert(!text.includes('Ticket association;'), 'Synthetic name inserted');
+    assert(saves === 1, 'Expected one edit');
+    // A different node must not retain a listener from the completed operation.
+    document.getElementById(target === 'ordinary-class' ? 'junction' : 'ordinary-class')
+      .dispatchEvent(new MouseEvent('mousedown', {bubbles: true}));
+    assert(saves === 1, 'Stale association listener performed another edit');
+  });
+}
 document.getElementById('results').textContent = testResults.map(r =>
   (r.passed ? 'PASS ' : 'FAIL ') + r.name + (r.error ? ': ' + r.error : '')).join('\n');
 document.title = testResults.every(r => r.passed) ? 'PASS: association-class menus' : 'FAIL: association-class menus';
