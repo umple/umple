@@ -3533,15 +3533,66 @@ public void braceMismatch_filenameUsesBasename() {
   public void ReqAcceptancePlain()
   {
     assertNoWarningsParse("459_ReqAcceptancePlain.ump");
-    Assert.assertEquals("acceptance", model.getAllRequirements().get("AC7").getLanguage());
+    Requirement req = model.getAllRequirements().get("AC7");
+    Assert.assertEquals("acceptance", req.getLanguage());
+    // A body with no clauses is kept as free text
+    Assert.assertFalse(req.hasStructuredAcceptanceFields());
+    Assert.assertEquals("Given a cart with one item, when the customer checks out, then an order is created.", req.getStatement());
   }
   //Issue 2600 (acceptance criteria)
   @Test
   public void ReqAcceptanceClauses()
   {
     assertNoWarningsParse("459_ReqAcceptanceClauses.ump");
-    Assert.assertEquals("acceptance", model.getAllRequirements().get("AC1").getLanguage());
     Assert.assertEquals("userStory", model.getAllRequirements().get("US1").getLanguage());
+    Requirement req = model.getAllRequirements().get("AC1");
+    Assert.assertEquals("acceptance", req.getLanguage());
+    Assert.assertEquals("US1", req.getAcceptanceFor());
+    Assert.assertEquals("the cart holds at least one item", req.getAcceptanceGiven());
+    Assert.assertEquals("the customer checks out", req.getAcceptanceWhen());
+    Assert.assertEquals("an order is created", req.getAcceptanceThen());
+    Assert.assertEquals("", req.getStatement());
+  }
+  //Issue 2600 (acceptance criteria)
+  @Test
+  public void ReqAcceptanceOneLine()
+  {
+    assertNoWarningsParse("459_ReqAcceptanceOneLine.ump");
+    // for and the clauses may share a line, and free text after them is kept
+    Requirement req = model.getAllRequirements().get("AC2");
+    Assert.assertEquals("US1", req.getAcceptanceFor());
+    Assert.assertEquals("the cart is empty", req.getAcceptanceGiven());
+    Assert.assertEquals("the customer checks out", req.getAcceptanceWhen());
+    Assert.assertEquals("an error is shown", req.getAcceptanceThen());
+    Assert.assertEquals("Agreed with the team.", req.getStatement());
+  }
+  //Issue 2600 (acceptance criteria)
+  @Test
+  public void ReqAcceptanceMissingThen411()
+  {
+    assertHasWarningsParse("459_ReqAcceptanceMissingThen411.ump", 411);
+    // Only AC3 is reported, since AC4 is written as free text
+    Assert.assertEquals(1, parser.getParseResult().numberOfErrorMessages());
+    Assert.assertTrue(parser.getParseResult().getErrorMessage(0).getFormattedMessage().contains("AC3"));
+  }
+  //Issue 2600 (acceptance criteria)
+  @Test
+  public void ReqAcceptanceUnknownFor401()
+  {
+    assertHasWarningsParse("459_ReqAcceptanceUnknownFor401.ump", 401);
+    Assert.assertEquals(1, parser.getParseResult().numberOfErrorMessages());
+    Assert.assertTrue(parser.getParseResult().getErrorMessage(0).getFormattedMessage().contains("US9"));
+  }
+  //Issue 2600 (acceptance criteria)
+  @Test
+  public void ReqAcceptanceCombinedOccurrences()
+  {
+    assertNoWarningsParse("459_ReqAcceptanceCombinedOccurrences.ump");
+    // A clause given in several occurrences is joined with and; then comes from the second one
+    Requirement req = model.getAllRequirements().get("AC6");
+    Assert.assertEquals("the cart holds an item and the customer is signed in", req.getAcceptanceGiven());
+    Assert.assertEquals("the customer checks out", req.getAcceptanceWhen());
+    Assert.assertEquals("an order is created", req.getAcceptanceThen());
   }
   //Issue 2600 (acceptance criteria)
   @Test

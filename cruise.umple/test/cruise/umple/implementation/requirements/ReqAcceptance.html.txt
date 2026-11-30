@@ -1,0 +1,10 @@
+<html xmlns="https://www.w3.org/1999/xhtml"><p>Plain Requirements Doc from ReqAcceptance.ump
+</p><p><b>AC1: Given the cart holds at least one item, when the customer checks out, then an order is created (for US1)</b>
+</p><p>&nbsp; IMPLEMENTED BY: 
+</p><p>&nbsp;&nbsp;&nbsp;&nbsp;attribute:&nbsp;items&nbsp;in class&nbsp;Cart&nbsp;ReqAcceptance.ump&nbsp;line&nbsp;20 ; 
+</p><p><b>AC2: Orders can be cancelled within an hour. (for US1)</b>
+</p><p>&nbsp;NOT IMPLEMENTED.
+</p><p><b>US1: As customer<br/>I want check out my cart</b>
+</p><p>&nbsp; IMPLEMENTED BY: 
+</p><p>&nbsp;&nbsp;&nbsp;&nbsp;attribute:&nbsp;items&nbsp;in class&nbsp;Cart&nbsp;ReqAcceptance.ump&nbsp;line&nbsp;20 ; 
+</p></html>
