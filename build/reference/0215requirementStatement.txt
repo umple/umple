@@ -33,6 +33,8 @@ req &lt;ReqIdentifier&gt; [&lt;reqLanguage&gt;] { ... }
       the system. See the section below.</li>
   <li><b>ears</b> &mdash; free text, or the clauses of the Easy Approach to Requirements Syntax, which read as a single sentence
       such as <i>While ..., when ..., the ... shall ...</i>. See the section below.</li>
+  <li><b>acceptance</b> &mdash; free text, or an acceptance criterion written as Given/When/Then, which reads as a single
+      sentence such as <i>Given ..., when ..., then ...</i>. See the section below.</li>
   <li><b>quality</b> &mdash; introduces named quality classes (e.g. <i>High</i>, <i>Medium</i>, <i>Low</i>) for a non-functional property. See <a href="RequirementQualityClasses.html">Requirement Quality Classes</a>.</li>
 </ul>
 
@@ -118,6 +120,39 @@ shown after the sentence.</p>
 an event, a <code>shall</code> response a transition or action, and a <code>where</code> feature a
 <a href="BasicMixsets.html">mixset</a>. See <a href="RequirementsExamples.html">Requirements Examples</a> for a model built
 this way.</p>
+
+<h3>acceptance requirements</h3>
+
+<p>An <code>acceptance</code> requirement is an acceptance criterion written as Given/When/Then, the format agile teams and
+behaviour-driven development tools use to state when a requirement is met. Its body may be free text, or may be structured
+with the clauses below, written in any order. A clause starts a line or follows another clause.</p>
+
+<ul>
+  <li><code>for &lt;ReqIdentifier&gt; ;</code> &mdash; the requirement, usually a user story or use case, that the criterion
+      belongs to. Warning 401 is issued when that requirement is not defined.</li>
+  <li><code>given { ... }</code> &mdash; the situation before the event, such as the state the system is in.</li>
+  <li><code>when { ... }</code> &mdash; the event or action being tested.</li>
+  <li><code>then { ... }</code> &mdash; the expected outcome. A structured acceptance requirement needs this clause;
+      warning 411 is issued when no occurrence of the requirement gives it.</li>
+</ul>
+
+<p>The clauses are combined into a single sentence, followed by the requirement given by <code>for</code>, that appears in
+generated requirements documents and in the comments of generated code. For example, the following reads <i>Given the cart
+holds at least one item, when the customer checks out, then an order is created (for US1)</i>:</p>
+
+<pre>
+req AC1 acceptance {
+  for US1;
+  given { the cart holds at least one item }
+  when { the customer checks out }
+  then { an order is created }
+}
+</pre>
+
+<p>As for ears requirements, a clause given more than once is joined to the earlier one with <i>and</i>, and any text in the
+body outside the clauses is kept and shown after the sentence. When turning criteria into a model, a <code>given</code>
+situation usually becomes a state or a guard, a <code>when</code> event an event of a state machine, and a <code>then</code>
+outcome a transition or action.</p>
 
 <h3>implementsReq statement</h3>
 

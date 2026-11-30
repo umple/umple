@@ -1,0 +1,36 @@
+// A user story with two acceptance criteria written as
+// Given/When/Then. Each criterion names the story it
+// belongs to with for, and the Cart class implements them.
+
+req US1 userStory {
+  who { customer }
+  what { check out my cart }
+  why { receive my order }
+}
+
+req AC1 acceptance {
+  for US1;
+  given { the cart holds at least one item }
+  when { the customer checks out }
+  then { an order is created }
+}
+
+req AC2 acceptance {
+  for US1;
+  given { the cart is empty }
+  when { the customer checks out }
+  then { the customer is told the cart is empty }
+}
+
+class Cart {
+  implementsReq US1;
+  Integer numberOfItems;
+  implementsReq AC1, AC2;
+  status {
+    Open {
+      checkOut [numberOfItems > 0] -> Ordered;
+      checkOut [numberOfItems == 0] -> Open;
+    }
+    Ordered {}
+  }
+}
