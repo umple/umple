@@ -1,0 +1,39 @@
+// A spreadsheet requirement points to a spreadsheet whose sheets
+// describe part of the system. In UmpleOnline, AI > By Requirements
+// reads the spreadsheet and generates a model from it, such as the
+// one below: a class for each sheet that holds a table, an attribute
+// for each column, and an association for each column that looks up
+// another sheet.
+req Library spreadsheet {
+  https://raw.githubusercontent.com/umple/umple/master/umpleonline/umplibrary/spreadsheets/Library.xlsx
+}
+
+// The Members sheet
+implementsReq Library;
+class Member {
+  memberId;
+  name;
+  email;
+  Date joined;
+}
+
+// The Books sheet
+implementsReq Library;
+class Book {
+  isbn;
+  title;
+  author;
+  Integer copies;
+}
+
+// The Loans sheet: its Member name and Title columns look up the
+// Members and Books sheets, so they become associations
+implementsReq Library;
+class Loan {
+  Integer loanId;
+  Date borrowedOn;
+  Date dueOn;
+  status;
+  * -- 1 Member borrower;
+  * -- 1 Book borrowedBook;
+}
