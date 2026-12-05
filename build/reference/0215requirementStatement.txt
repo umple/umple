@@ -35,6 +35,7 @@ req &lt;ReqIdentifier&gt; [&lt;reqLanguage&gt;] { ... }
       such as <i>While ..., when ..., the ... shall ...</i>. See the section below.</li>
   <li><b>acceptance</b> &mdash; free text, or an acceptance criterion written as Given/When/Then, which reads as a single
       sentence such as <i>Given ..., when ..., then ...</i>. See the section below.</li>
+  <li><b>spreadsheet</b> &mdash; the URL of a spreadsheet that describes part of the system. See the section below.</li>
   <li><b>quality</b> &mdash; introduces named quality classes (e.g. <i>High</i>, <i>Medium</i>, <i>Low</i>) for a non-functional property. See <a href="RequirementQualityClasses.html">Requirement Quality Classes</a>.</li>
 </ul>
 
@@ -153,6 +154,20 @@ req AC1 acceptance {
 body outside the clauses is kept and shown after the sentence. When turning criteria into a model, a <code>given</code>
 situation usually becomes a state or a guard, a <code>when</code> event an event of a state machine, and a <code>then</code>
 outcome a transition or action.</p>
+
+<h3>spreadsheet requirements</h3>
+
+<p>Many teams keep part of their requirements in spreadsheets, where a sheet often describes a kind of thing, its columns
+the facts kept about it, and lookups between sheets the links between those things. A <code>spreadsheet</code> requirement
+records such a spreadsheet by its http or https URL, so that it is kept with the other requirements of the model:</p>
+
+<pre>
+req Budget spreadsheet {
+  https://docs.google.com/spreadsheets/d/1AbC/edit
+}
+</pre>
+
+<p>The body must contain only the URL; warning 412 is issued otherwise.</p>
 
 <h3>implementsReq statement</h3>
 
