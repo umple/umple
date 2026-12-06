@@ -48,6 +48,7 @@ public class RequirementsPlainTest extends TemplateTest
     SampleFileWriter.destroy(pathToInput + "/requirements/ReqUseCaseStepConditions.html");
     SampleFileWriter.destroy(pathToInput + "/requirements/ReqEarsStructured.html");
     SampleFileWriter.destroy(pathToInput + "/requirements/ReqEarsPatterns.html");
+    SampleFileWriter.destroy(pathToInput + "/requirements/ReqAcceptance.html");
     SampleFileWriter.destroy(pathToInput + "/requirements/ReqHideImpl.html");
     SampleFileWriter.destroy(pathToInput + "/requirements/ReqHideStatements.html");
     SampleFileWriter.destroy(pathToInput + "/requirements/ReqHideStatementsQuality.test.html");
@@ -191,6 +192,11 @@ public class RequirementsPlainTest extends TemplateTest
   public void earsPatterns()
   {
     assertUmpleTemplateFor("requirements/ReqEarsPatterns.ump","requirements/ReqEarsPatterns.html.txt");
+  }
+  @Test
+  public void acceptanceCriteria()
+  {
+    assertUmpleTemplateFor("requirements/ReqAcceptance.ump","requirements/ReqAcceptance.html.txt");
   }
 
   @Test

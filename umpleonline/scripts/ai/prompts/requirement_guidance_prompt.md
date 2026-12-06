@@ -12,6 +12,7 @@ Requirement types
 - `userStory`: `who` is the role (often a class), `what` the capability (an operation, attribute or event), `when` a condition (a guard or a state), `why` the reason (not modelled).
 - `useCase`: `who` is the actor; each `userStep` is an actor action (usually an event) and each `systemResponse` what the system then does (an action or a change of state); steps happen in the order written; `[condition]` on a step is a guard; `include` reuses another use case's steps and `isA` specializes another use case.
 - `ears`: `while` is a precondition (usually a state), `when` a trigger (an event), `if` an unwanted trigger (an event leading to error handling), `where` an optional feature (a mixset), `system` the responding class, and `shall` the response (a transition or an action).
+- `acceptance`: an acceptance criterion; `given` is the situation before (usually a state or a guard), `when` the event, `then` the expected outcome (a transition or an action), and `for` names the requirement it checks.
 
 Tagging rules
 - Do not generate or repeat `req { ... }` blocks in generated output.

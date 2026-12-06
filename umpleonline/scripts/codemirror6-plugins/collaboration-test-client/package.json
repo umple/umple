@@ -4,8 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc && vite build"
+    "dev": "node init && vite",
+    "build": "node init && tsc && vite build"
   },
   "dependencies": {
     "@codemirror/collab": "^6.0.0",
