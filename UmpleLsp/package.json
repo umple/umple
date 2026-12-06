@@ -4,7 +4,7 @@
   "description": "WebSocket proxy bridging browser LSP clients to umple-lsp-server via stdio",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node init && node server.js"
   },
   "keywords": [],
   "author": "",

@@ -63,7 +63,6 @@ src-gen-[Uu]mple[Tt][Ll]/
 *swp
 
 .bak
-.vscode
 
 # eclipse
 .classpath
@@ -112,3 +111,5 @@ venv/*
 # Legacy Python ... original files can be removed
 UmpleToPython/txl/
 umpleonline/scripts/txl/
+config.bat
+node_modules
