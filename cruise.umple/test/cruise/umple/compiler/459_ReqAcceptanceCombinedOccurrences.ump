@@ -1,0 +1,9 @@
+req AC6 acceptance {
+  given { the cart holds an item }
+  when { the customer checks out }
+}
+
+req AC6 acceptance {
+  given { the customer is signed in }
+  then { an order is created }
+}

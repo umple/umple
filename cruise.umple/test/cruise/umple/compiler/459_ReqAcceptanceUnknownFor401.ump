@@ -1,0 +1,11 @@
+req US1 userStory {
+  who { customer }
+  what { check out my cart }
+}
+
+req AC5 acceptance {
+  for US9;
+  given { the cart holds an item }
+  when { the customer checks out }
+  then { an order is created }
+}

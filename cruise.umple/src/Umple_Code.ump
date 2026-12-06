@@ -980,6 +980,13 @@ class Requirement{
       || hasDisplayText(getEarsShall());
   }
 
+  public boolean hasStructuredAcceptanceFields()
+  {
+    return hasDisplayText(getAcceptanceGiven())
+      || hasDisplayText(getAcceptanceWhen())
+      || hasDisplayText(getAcceptanceThen());
+  }
+
   // format logic moved from cruise.umple/src/generators/Generator_CodePlainRequirementsDoc.ump:generator()
   public String getUserStoryDisplayText(String separator)
   {
@@ -1089,6 +1096,42 @@ class Requirement{
     return earsText.toString();
   }
 
+  // Renders the acceptance criterion clauses as one sentence in Given/When/Then order, followed by the
+  // requirement it belongs to, e.g. "Given the cart holds an item, when the customer checks out, then an order is created (for US1)"
+  public String getAcceptanceDisplayText()
+  {
+    StringBuilder acceptanceText = new StringBuilder();
+    String[][] clauses = {
+      { "given ", getAcceptanceGiven() },
+      { "when ", getAcceptanceWhen() },
+      { "then ", getAcceptanceThen() }
+    };
+    for (String[] clause : clauses)
+    {
+      if (hasDisplayText(clause[1]))
+      {
+        if (acceptanceText.length() > 0)
+        {
+          acceptanceText.append(", ");
+        }
+        acceptanceText.append(clause[0]).append(clause[1]);
+      }
+    }
+    if (acceptanceText.length() > 0)
+    {
+      acceptanceText.setCharAt(0, Character.toUpperCase(acceptanceText.charAt(0)));
+    }
+    if (hasDisplayText(getAcceptanceFor()))
+    {
+      if (acceptanceText.length() > 0)
+      {
+        acceptanceText.append(" ");
+      }
+      acceptanceText.append("(for ").append(getAcceptanceFor()).append(")");
+    }
+    return acceptanceText.toString();
+  }
+
   // Returns the requirement body text so renderers can output body and quality separately.
   public String getBodyDisplayText(String separator)
   {
@@ -1174,6 +1217,22 @@ class Requirement{
       }
       return earsText.toString();
     }
+    else if ("acceptance".equals(reqLanguage))
+    {
+      if (!hasStructuredAcceptanceFields())
+      {
+        // A free text criterion is shown as written, with the requirement it belongs to
+        return hasDisplayText(getAcceptanceFor()) ? (statement + " (for " + getAcceptanceFor() + ")").trim() : statement;
+      }
+
+      // Free text written alongside the clauses follows the Given/When/Then sentence
+      StringBuilder acceptanceText = new StringBuilder(getAcceptanceDisplayText());
+      if (hasDisplayText(statement))
+      {
+        acceptanceText.append(separator).append(statement);
+      }
+      return acceptanceText.toString();
+    }
 
     return statement;
   }
@@ -1193,6 +1252,10 @@ class Requirement{
     earsIf = aReq.getEarsIf();
     earsSystem = aReq.getEarsSystem();
     earsShall = aReq.getEarsShall();
+    acceptanceFor = aReq.getAcceptanceFor();
+    acceptanceGiven = aReq.getAcceptanceGiven();
+    acceptanceWhen = aReq.getAcceptanceWhen();
+    acceptanceThen = aReq.getAcceptanceThen();
     language = aReq.getLanguage();
 
     qualityClasses = new ArrayList<QualityClass>();

@@ -5,8 +5,8 @@
   "description": "central authority server to enable clients to collaborate using codemirror6",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "build": "tsc",
-    "start": "node ./build/server.js"
+    "build": "node init && tsc",
+    "start": "node init && node ./build/server.js"
   },
   "dependencies": {
     "@codemirror/collab": "^6.0.0",

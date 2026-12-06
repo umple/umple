@@ -439,6 +439,20 @@ class UmpleInternalParser
           }
         }
       }
+
+      // An acceptance criterion written with clauses needs a then clause, and the requirement
+      // named by for must be defined
+      if ("acceptance".equals(req.getLanguage()) && req.hasReqToken())
+      {
+        if (req.hasStructuredAcceptanceFields() && req.getAcceptanceThen() == null)
+        {
+          setFailedPosition(req.getReqToken(0).getPosition(), 411, req.getIdentifier());
+        }
+        if (req.getAcceptanceFor() != null && model.getAllRequirements().get(req.getAcceptanceFor()) == null)
+        {
+          setFailedPosition(req.getReqToken(0).getPosition(), 401, req.getAcceptanceFor());
+        }
+      }
     }
   }
   private void postTokenAnalysis()
