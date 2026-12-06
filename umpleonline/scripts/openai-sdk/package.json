@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "OpenAI SDK browser bundle for UmpleOnline",
   "scripts": {
-    "start": "npm install && rollup -c"
+    "start": "node init && npm install && rollup -c"
   },
   "dependencies": {
     "openai": "^4.104.0"

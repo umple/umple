@@ -543,6 +543,41 @@ public class RequirementTest
   }
 
   @Test
+  public void acceptanceClausesStored()
+  {
+    Requirement req = new Requirement("AC1", "", null, null, null, null, "acceptance");
+    Assert.assertNull(req.getAcceptanceThen());
+
+    req.setAcceptanceFor("US1");
+    req.setAcceptanceGiven("the cart holds at least one item");
+    req.setAcceptanceWhen("the customer checks out");
+    req.setAcceptanceThen("an order is created");
+
+    Assert.assertEquals("US1", req.getAcceptanceFor());
+    Assert.assertEquals("the cart holds at least one item", req.getAcceptanceGiven());
+    Assert.assertEquals("the customer checks out", req.getAcceptanceWhen());
+    Assert.assertEquals("an order is created", req.getAcceptanceThen());
+  }
+
+  @Test
+  public void deepCopyConstructorCopiesAcceptanceClauses()
+  {
+    Requirement original = new Requirement("AC2", "notes", null, null, null, null, "acceptance");
+    original.setAcceptanceFor("US1");
+    original.setAcceptanceGiven("the cart holds at least one item");
+    original.setAcceptanceWhen("the customer checks out");
+    original.setAcceptanceThen("an order is created");
+
+    Requirement copy = new Requirement(original);
+
+    Assert.assertEquals("US1", copy.getAcceptanceFor());
+    Assert.assertEquals("the cart holds at least one item", copy.getAcceptanceGiven());
+    Assert.assertEquals("the customer checks out", copy.getAcceptanceWhen());
+    Assert.assertEquals("an order is created", copy.getAcceptanceThen());
+    Assert.assertEquals("notes", copy.getStatement());
+  }
+
+  @Test
   public void getDisplayStatement_earsWithoutShall()
   {
     Requirement triggerOnly = new Requirement("E3", "", null, null, null, null, "ears");
@@ -606,5 +641,51 @@ public class RequirementTest
     String output = Requirement.format("Slashes", allTestRequirementsImpl, model);
 
     Assert.assertEquals("// E6: While the door is open, the system shall keep the light on", output);
+  }
+
+  @Test
+  public void getDisplayStatement_acceptanceSentence()
+  {
+    Requirement req = new Requirement("AC1", "", null, null, null, null, "acceptance");
+    req.setAcceptanceFor("US1");
+    req.setAcceptanceGiven("the cart holds an item");
+    req.setAcceptanceWhen("the customer checks out");
+    req.setAcceptanceThen("an order is created");
+
+    Requirement partial = new Requirement("AC2", "Agreed with the team.", null, null, null, null, "acceptance");
+    partial.setAcceptanceWhen("the customer pays");
+    partial.setAcceptanceThen("a receipt is sent");
+
+    Assert.assertEquals("Given the cart holds an item, when the customer checks out, then an order is created (for US1)",
+      req.getDisplayStatement());
+    // Missing clauses are left out, and free text follows the sentence
+    Assert.assertEquals("When the customer pays, then a receipt is sent<br/>Agreed with the team.",
+      partial.getBodyDisplayText("<br/>"));
+  }
+
+  @Test
+  public void getDisplayStatement_acceptanceFreeText()
+  {
+    Requirement withFor = new Requirement("AC3", "Orders can be cancelled within an hour.", null, null, null, null, "acceptance");
+    withFor.setAcceptanceFor("US1");
+    Requirement plain = new Requirement("AC4", "Orders can be cancelled within an hour.", null, null, null, null, "acceptance");
+
+    Assert.assertEquals("Orders can be cancelled within an hour. (for US1)", withFor.getDisplayStatement());
+    Assert.assertEquals("Orders can be cancelled within an hour.", plain.getDisplayStatement());
+  }
+
+  @Test
+  public void format_acceptanceRequirement()
+  {
+    Requirement req = new Requirement("AC5", "", null, null, null, null, "acceptance");
+    req.setAcceptanceGiven("the door is closed");
+    req.setAcceptanceWhen("the button is pressed");
+    req.setAcceptanceThen("the door opens");
+    model.getAllRequirements().put("AC5", req);
+    allTestRequirementsImpl.add(new ReqImplementation("AC5", reqTok));
+
+    String output = Requirement.format("Slashes", allTestRequirementsImpl, model);
+
+    Assert.assertEquals("// AC5: Given the door is closed, when the button is pressed, then the door opens", output);
   }
 }

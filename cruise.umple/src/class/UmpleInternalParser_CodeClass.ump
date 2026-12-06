@@ -334,7 +334,14 @@ class UmpleInternalParser
     // EARS clauses such as "shall { open the door }", as { keyword, content }
     List<String[]> parsedEarsClauses = new ArrayList<String[]>();
     if ("ears".equals(newLanguage) && !newContent.equals("")) {
-      newContent = parseEarsClauses(newContent, parsedEarsClauses);
+      newContent = parseClauses(newContent, "where|while|when|if|system|shall", null, parsedEarsClauses);
+    }
+
+    // Acceptance criterion clauses such as "given { the cart is empty }", and "for US1;" naming
+    // the requirement it belongs to, as { keyword, content }
+    List<String[]> parsedAcceptanceClauses = new ArrayList<String[]>();
+    if ("acceptance".equals(newLanguage) && !newContent.equals("")) {
+      newContent = parseClauses(newContent, "given|when|then", "for", parsedAcceptanceClauses);
     }
 
     // Validate quality section content and extract quality class data
@@ -425,6 +432,7 @@ class UmpleInternalParser
 
       addUseCaseElements(existingRequirement, parsedUseCaseSteps, parsedIncludedUseCases, parsedParentUseCases);
       addEarsClauses(existingRequirement, parsedEarsClauses);
+      addAcceptanceClauses(existingRequirement, parsedAcceptanceClauses);
     }
     else {
       if (QUALITY_LANG.equals(newLanguage)) {
@@ -443,15 +451,20 @@ class UmpleInternalParser
 
       addUseCaseElements(req, parsedUseCaseSteps, parsedIncludedUseCases, parsedParentUseCases);
       addEarsClauses(req, parsedEarsClauses);
+      addAcceptanceClauses(req, parsedAcceptanceClauses);
     }
   }
 
-  // Separates the clauses of an EARS requirement, such as "while { the door is open }", from the
-  // free text around them and returns that free text, or the whole body when it has no clauses.
-  // A clause starts a line or follows another clause, and may span several lines.
+  // Separates the clauses of an EARS or acceptance requirement, such as "while { the door is open }",
+  // from the free text around them and returns that free text, or the whole body when it has no clauses.
+  // keywords lists the clause keywords, and statementKeyword, when not null, also accepts a clause
+  // written as "keyword identifier;", such as "for US1;".
+  // A clause starts a line or follows another clause, and a braced clause may span several lines.
   // Each clause found is added to clauses as { keyword, content }, in the order written.
-  private static String parseEarsClauses(String body, List<String[]> clauses) {
-    Matcher clauseStart = Pattern.compile("(where|while|when|if|system|shall)\\s*\\{").matcher(body);
+  private static String parseClauses(String body, String keywords, String statementKeyword, List<String[]> clauses) {
+    Matcher clauseStart = Pattern.compile("(" + keywords + ")\\s*\\{").matcher(body);
+    Matcher statement = statementKeyword == null ? null
+      : Pattern.compile(statementKeyword + "\\s+([\\w.-]+)\\s*;").matcher(body);
     StringBuilder freeText = new StringBuilder();
     int position = 0;
     while (position < body.length()) {
@@ -460,6 +473,15 @@ class UmpleInternalParser
       }
       if (position == body.length()) {
         break;
+      }
+
+      if (statement != null) {
+        statement.region(position, body.length());
+        if (statement.lookingAt()) {
+          clauses.add(new String[] { statementKeyword, statement.group(1) });
+          position = statement.end();
+          continue;
+        }
       }
 
       clauseStart.region(position, body.length());
@@ -516,27 +538,51 @@ class UmpleInternalParser
         continue;
       }
       if ("where".equals(keyword)) {
-        req.setEarsWhere(combineEarsClause(req.getEarsWhere(), content));
+        req.setEarsWhere(combineClause(req.getEarsWhere(), content));
       }
       else if ("while".equals(keyword)) {
-        req.setEarsWhile(combineEarsClause(req.getEarsWhile(), content));
+        req.setEarsWhile(combineClause(req.getEarsWhile(), content));
       }
       else if ("when".equals(keyword)) {
-        req.setEarsWhen(combineEarsClause(req.getEarsWhen(), content));
+        req.setEarsWhen(combineClause(req.getEarsWhen(), content));
       }
       else if ("if".equals(keyword)) {
-        req.setEarsIf(combineEarsClause(req.getEarsIf(), content));
+        req.setEarsIf(combineClause(req.getEarsIf(), content));
       }
       else if ("system".equals(keyword)) {
-        req.setEarsSystem(combineEarsClause(req.getEarsSystem(), content));
+        req.setEarsSystem(combineClause(req.getEarsSystem(), content));
       }
       else if ("shall".equals(keyword)) {
-        req.setEarsShall(combineEarsClause(req.getEarsShall(), content));
+        req.setEarsShall(combineClause(req.getEarsShall(), content));
       }
     }
   }
 
-  private static String combineEarsClause(String earlier, String content) {
+  // Stores the clauses of an acceptance criterion; empty clauses are ignored. A given, when or then
+  // clause given more than once is combined with the earlier one using 'and', as for EARS
+  private static void addAcceptanceClauses(Requirement req, List<String[]> clauses) {
+    for (String[] clause : clauses) {
+      String keyword = clause[0];
+      String content = clause[1];
+      if (content.equals("")) {
+        continue;
+      }
+      if ("for".equals(keyword)) {
+        req.setAcceptanceFor(content);
+      }
+      else if ("given".equals(keyword)) {
+        req.setAcceptanceGiven(combineClause(req.getAcceptanceGiven(), content));
+      }
+      else if ("when".equals(keyword)) {
+        req.setAcceptanceWhen(combineClause(req.getAcceptanceWhen(), content));
+      }
+      else if ("then".equals(keyword)) {
+        req.setAcceptanceThen(combineClause(req.getAcceptanceThen(), content));
+      }
+    }
+  }
+
+  private static String combineClause(String earlier, String content) {
     return earlier == null || earlier.equals("") ? content : earlier + " and " + content;
   }
 

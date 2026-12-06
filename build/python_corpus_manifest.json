@@ -940,6 +940,7 @@
   "umpleonline/umplibrary/manualexamples/RegionFinal_ConcurrentExample.ump": "supported",
   "umpleonline/umplibrary/manualexamples/RegionFinal_NonConcurrentExample.ump": "supported",
   "umpleonline/umplibrary/manualexamples/Regions1.ump": "supported",
+  "umpleonline/umplibrary/manualexamples/ReqAcceptance.ump": "supported",
   "umpleonline/umplibrary/manualexamples/ReqAgentLoop.ump": "supported",
   "umpleonline/umplibrary/manualexamples/ReqBlackjack.ump": "supported",
   "umpleonline/umplibrary/manualexamples/ReqCreditCardApproval.ump": "supported",
