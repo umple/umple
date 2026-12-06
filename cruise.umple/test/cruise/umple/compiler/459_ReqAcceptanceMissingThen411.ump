@@ -1,0 +1,8 @@
+req AC3 acceptance {
+  given { the card is declined }
+  when { the customer pays }
+}
+
+req AC4 acceptance {
+  A criterion written as free text needs no then clause.
+}

@@ -1,0 +1,6 @@
+req US1 userStory {
+  who { customer }
+  what { check out my cart }
+}
+
+req AC2 acceptance { for US1; given { the cart is empty } when { the customer checks out } then { an error is shown } Agreed with the team. }

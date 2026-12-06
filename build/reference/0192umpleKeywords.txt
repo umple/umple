@@ -37,6 +37,8 @@ noreferences
 
 <li style="margin-bottom: 12px"><span style="color:red; font-weight: bold">abstract:</span> <span style="background-color:aqua">[class]</span> <span style="background-color:plum">[method]</span>  Specifies that a class or method is abstract. An abstract class can not have its own instances and instances must be created from subclasses. An abstract method has no body in this class and causes the class to be abstract. <a href="AbstractMethods.html"><i>See Abstract Methods</i></a></li>
 
+<li style="margin-bottom: 12px"><span style="color:red; font-weight: bold">acceptance:</span> Requirement language tag (used inside a <i>req</i> definition) for an acceptance criterion written as Given/When/Then. The body may use the clauses <i>for</i>, <i>given</i>, <i>when</i> and <i>then</i>, which are combined into a single sentence such as <i>Given ..., when ..., then ...</i>. <a href="Requirements.html"><i>See Requirements</i></a></li>
+
 <!-- TRACE CASE FEATURE TO BE DOCUMENTED BEFORE UNCOMMENTING
 <li style="margin-bottom: 20px"><span style="color:red; font-weight: bold">activate:</span> <span style="background-color:silver">[tracing]</span> Denotes the trace case to be activated. [tracing] </li>
 -->
@@ -360,7 +362,7 @@ noreferences
 
 <li style="margin-bottom: 12px"><span style="color:red; font-weight: bold">remove:</span> <span style="background-color:silver">[tracing]</span> Indicates that the tracing should occur when an association is deleted. <a href="TracingAssociations.html"><i>See Tracing Associations</i></a></li>
 
-<li style="margin-bottom: 12px"><span style="color:red; font-weight: bold">req:</span> <span style="background-color:lime">[top]</span> Defines a requirement with an identifier and an optional language tag (<i>plain</i> text, <i>userStory</i>, <i>useCase</i>, <i>ears</i>, or <i>quality</i>). Requirements can then be attached to model elements via <i>implementsReq</i>. <a href="Requirements.html"><i>See Requirements</i></a></li>
+<li style="margin-bottom: 12px"><span style="color:red; font-weight: bold">req:</span> <span style="background-color:lime">[top]</span> Defines a requirement with an identifier and an optional language tag (<i>plain</i> text, <i>userStory</i>, <i>useCase</i>, <i>ears</i>, <i>acceptance</i>, or <i>quality</i>). Requirements can then be attached to model elements via <i>implementsReq</i>. <a href="Requirements.html"><i>See Requirements</i></a></li>
 
 <!--MIXSET FEATURE TO BE DOCUMENTED BEFORE UNCOMMENTING
 <li style="margin-bottom: 12px"><span style="color:red; font-weight: bold">require:</span> <span style="background-color:aqua">[class]</span> Create a dependency on another mixset.</li>
