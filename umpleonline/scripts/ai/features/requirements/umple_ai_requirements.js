@@ -359,7 +359,7 @@ const AiRequirements = {
         return;
       }
       console.error("Error generating code:", error);
-      RequirementsDialog.setStatusMessage(statusDiv, "Error", `Error: ${error.message}`, "#DD0033");
+      RequirementsDialog.setStatusMessage(statusDiv, "Error", error.message, "#DD0033");
     } finally {
       btnGenerate.classList.remove("disabled");
       btnGenerate.textContent = "Generate";
@@ -421,7 +421,7 @@ const AiRequirements = {
       }
     } catch (error) {
       console.error("Error stopping generation:", error);
-      RequirementsDialog.setStatusMessage(statusDiv, "Error", `Error stopping: ${error.message}`, "#DD0033");
+      RequirementsDialog.setStatusMessage(statusDiv, "Error", `Could not stop: ${error.message}`, "#DD0033");
     } finally {
       btnGenerate.classList.remove("disabled");
       btnGenerate.textContent = "Generate";
