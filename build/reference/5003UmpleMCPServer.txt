@@ -1,0 +1,119 @@
+Umple MCP Server
+AI
+noreferences
+@@tooltip Lets AI tools such as Claude Code, Cursor and VS Code check Umple models, using the Model Context Protocol (MCP).
+@@description
+
+<p>This page describes the Umple MCP server, which lets AI tools check Umple models directly on your computer. This is in beta: the first tool is available, and more are planned. Development is tracked in <a target="mcpissue" href="https://github.com/umple/umple/issues/2275">issue 2275</a>.</p>
+
+<p><a target="mcpdocs" href="https://modelcontextprotocol.io">The Model Context Protocol (MCP)</a> is an open standard that lets AI tools (such as Claude Code, Cursor and VS Code) call outside programs, called 'tools'. The Umple MCP server gives these AI tools access to the Umple compiler: the AI sends its Umple files to the server, and gets back the compiler's errors and warnings. This lets the AI find and fix the mistakes in the Umple code it writes, before showing it to you.</p>
+
+<br />
+
+<p><b>How it relates to the other AI capabilities</b></p>
+
+<ul>
+  <li><b><a href="UmpleOnlineAICapabilities.html">UmpleOnline AI capabilities</a></b> run in your browser, inside UmpleOnline, with your own API key.</li>
+  <li><b><a href="UmpleAISkills.html">Umple AI skills</a></b> teach an AI agent how to write Umple and how to use the Umple command line.</li>
+  <li><b>The Umple MCP server</b> gives an AI tool that you already use a set of Umple tools it can call. It works together with the skills: the skills explain Umple, and the MCP server checks the result.</li>
+</ul>
+
+<p>The server runs on your own computer and checks your models locally. It does not need an API key and does not connect to the internet. Your conversation with the AI tool is still sent to that tool's AI provider, as usual.</p>
+
+<br />
+
+<p><b>Tools</b></p>
+
+<ul>
+  <li><b>umple_validate</b> checks one or more .ump files and returns their errors and warnings. Each problem has its number, the file, the line, the message, and a link to the page in this manual that explains it.</li>
+</ul>
+
+<p>Planned: generating code and diagrams, a faster mode that keeps the compiler running between calls, and setup guides for more AI tools.</p>
+
+<br />
+
+<p><b>Requirements</b></p>
+
+<ul>
+  <li><a target="nodejs" href="https://nodejs.org">Node.js</a> 20 or later.</li>
+  <li>Java 17 or later, available on the PATH.</li>
+  <li><b>umplesync.jar</b>: <a href="https://try.umple.org/scripts/umplesync.jar">download the latest version</a> (the same version as UmpleOnline), or build Umple yourself. Its path must be given in the <code>UMPLESYNC_JAR</code> environment variable.</li>
+  <li>On Windows, we recommend using WSL (Windows Subsystem for Linux). The server has been tested on Linux and on WSL.</li>
+</ul>
+
+<br />
+
+<p><b>Installing the server</b></p>
+
+<p>The server is not yet published as a package, so install it from its repository, <a target="umplemcprepo" href="https://github.com/umple/umple-mcp">https://github.com/umple/umple-mcp</a>:</p>
+
+<pre>
+  git clone https://github.com/umple/umple-mcp.git
+  cd umple-mcp
+  npm install
+  npm run build
+</pre>
+
+<p><b>Adding it to an AI tool</b></p>
+
+<p>AI tools start the MCP server themselves, and they only pass it a few environment variables. Always give the path of umplesync.jar explicitly when you add the server. For example, in <a target="claudecode" href="https://docs.claude.com/en/docs/claude-code/mcp">Claude Code</a>, from the umple-mcp folder:</p>
+
+<pre>
+  claude mcp add umple-mcp -s user -e UMPLESYNC_JAR=/path/to/umplesync.jar -- node "$PWD/build/index.js"
+  claude mcp list
+</pre>
+
+<p>The second command should show umple-mcp as connected. Other AI tools that support MCP, such as Cursor and VS Code, are set up the same way in their MCP settings: the command is <code>node</code>, the argument is the full path of <code>build/index.js</code>, and the environment variable <code>UMPLESYNC_JAR</code> is set to the path of umplesync.jar. See the MCP documentation of your tool.</p>
+
+<br />
+
+<p><b>Using it</b></p>
+
+<p>Ask the AI tool to write or check Umple code, and to use umple_validate. For example:</p>
+
+<pre>
+  Write a small Umple model of a library with Book, Member and Loan in model.ump.
+  Check it with the umple_validate tool, and fix it until it is valid.
+</pre>
+
+<p>The AI tool usually asks for your permission the first time it calls the tool. For example, for this model in bad.ump, where the class Course is missing:</p>
+
+<pre>
+  class Student {
+    name;
+    * -- * Course;
+  }
+</pre>
+
+<p>umple_validate answers:</p>
+
+<pre>
+  Not valid: 1 error, 0 warnings.
+  - error E5 in bad.ump line 3: Association end 'Course' is not a class or interface (https://manual.umple.org/?E005UndefinedClassinAssociation.html)
+</pre>
+
+<p>The AI can then <a href="E005UndefinedClassinAssociation.html">read about the error</a>, fix the model, and call the tool again until the answer is "Valid".</p>
+
+<br />
+
+<p><b>Details of umple_validate</b></p>
+
+<ul>
+  <li><b>Input.</b> <code>files</code> is a list of 1 to 50 files, each with a <code>name</code> (a relative path ending in .ump, such as <code>model.ump</code> or <code>lib/types.ump</code>) and its <code>content</code>. <code>main</code> is the file to start compiling from (by default, the first file). The files must not be empty, and must be at most 1 MB in total.</li>
+  <li><b>Send every file of the model.</b> This includes every file referenced by a <a href="UseStatements.html">use statement</a>. A file that is used but was not sent only appears as warning 1510 (file not found).</li>
+  <li><b>Output.</b> A short text for the AI, plus the same information as structured data: <code>valid</code>, <code>errorCount</code>, <code>warningCount</code>, and a list of <code>problems</code> (kind, number, severity, file, line, message, and link to this manual).</li>
+  <li><b>Errors and warnings.</b> As in the rest of Umple, problems with severity 1 or 2 are errors, and the others are warnings. <code>valid</code> is true when there are no errors, even if there are warnings.</li>
+  <li><b>Errors in the model are a normal answer,</b> so the AI can fix the model and try again. The tool itself only reports a failure when it cannot run, for example when Java or umplesync.jar cannot be found.</li>
+  <li>The files are written to a private temporary folder, checked, and the folder is always deleted afterwards.</li>
+</ul>
+
+<br />
+
+<p><b>Troubleshooting</b></p>
+
+<ul>
+  <li><b>"UMPLESYNC_JAR is not set".</b> The AI tool did not pass the variable to the server. Remove the server and add it again with <code>-e UMPLESYNC_JAR=...</code>, as shown above. Setting the variable only in your terminal is not enough.</li>
+  <li><b>"Java was not found on the PATH".</b> Install Java 17 or later, then restart the AI tool.</li>
+  <li><b>The tool does not appear in the AI tool.</b> Check that <code>npm run build</code> was run, that the path of <code>build/index.js</code> is complete, and that Node.js is version 20 or later. In Claude Code, <code>claude mcp list</code> shows whether the server is connected.</li>
+  <li><b>Testing the server without an AI.</b> In the umple-mcp folder, <code>npm run smoke</code> starts the server and checks a model with an error, and <code>npm run inspect</code> opens the MCP Inspector in your browser, where you can call the tool by hand.</li>
+</ul>
