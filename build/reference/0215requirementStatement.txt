@@ -35,6 +35,7 @@ req &lt;ReqIdentifier&gt; [&lt;reqLanguage&gt;] { ... }
       such as <i>While ..., when ..., the ... shall ...</i>. See the section below.</li>
   <li><b>acceptance</b> &mdash; free text, or an acceptance criterion written as Given/When/Then, which reads as a single
       sentence such as <i>Given ..., when ..., then ...</i>. See the section below.</li>
+  <li><b>spreadsheet</b> &mdash; the URL of a spreadsheet that describes part of the system. See the section below.</li>
   <li><b>quality</b> &mdash; introduces named quality classes (e.g. <i>High</i>, <i>Medium</i>, <i>Low</i>) for a non-functional property. See <a href="RequirementQualityClasses.html">Requirement Quality Classes</a>.</li>
 </ul>
 
@@ -153,6 +154,36 @@ req AC1 acceptance {
 body outside the clauses is kept and shown after the sentence. When turning criteria into a model, a <code>given</code>
 situation usually becomes a state or a guard, a <code>when</code> event an event of a state machine, and a <code>then</code>
 outcome a transition or action.</p>
+
+<h3>spreadsheet requirements</h3>
+
+<p>Many teams keep part of their requirements in spreadsheets, where a sheet often describes a kind of thing, its columns
+the facts kept about it, and lookups between sheets the links between those things. A <code>spreadsheet</code> requirement
+records such a spreadsheet by its http or https URL, so that it is kept with the other requirements of the model:</p>
+
+<pre>
+req Budget spreadsheet {
+  https://docs.google.com/spreadsheets/d/1AbC/edit
+}
+</pre>
+
+<p>The body must contain only the URL; warning 412 is issued otherwise. Write the URL on its own line: on the same line as
+the closing brace, the <code>&#47;&#47;</code> of the URL would start a comment that hides the brace.</p>
+
+<p>In UmpleOnline, <i>AI &gt; By Requirements</i> reads the spreadsheet of each selected spreadsheet requirement and gives
+the AI the columns, a few rows and the formulas of each sheet. The AI usually makes a class of each sheet that holds a
+table, an attribute of each column, and an association of each column whose formula looks up another sheet (with
+<code>XLOOKUP</code>, <code>VLOOKUP</code> or <code>INDEX</code>/<code>MATCH</code>, for example), and tags those
+elements with the requirement. The spreadsheet is downloaded by the browser, so:</p>
+
+<ul>
+  <li>a Google Sheets link must be shared as <i>Anyone with the link</i>; it is read as an .xlsx file, which keeps the formulas;</li>
+  <li>a link to an .xlsx or .csv file on another site works when that site allows other sites to download it, as the raw file links of GitHub
+      do.</li>
+</ul>
+
+<p>If a spreadsheet cannot be read, generation stops with a message saying why. See
+<a href="RequirementsExamples.html">Requirements Examples</a> for a spreadsheet requirement and a model generated from it.</p>
 
 <h3>implementsReq statement</h3>
 

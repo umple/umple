@@ -362,7 +362,7 @@ noreferences
 
 <li style="margin-bottom: 12px"><span style="color:red; font-weight: bold">remove:</span> <span style="background-color:silver">[tracing]</span> Indicates that the tracing should occur when an association is deleted. <a href="TracingAssociations.html"><i>See Tracing Associations</i></a></li>
 
-<li style="margin-bottom: 12px"><span style="color:red; font-weight: bold">req:</span> <span style="background-color:lime">[top]</span> Defines a requirement with an identifier and an optional language tag (<i>plain</i> text, <i>userStory</i>, <i>useCase</i>, <i>ears</i>, <i>acceptance</i>, or <i>quality</i>). Requirements can then be attached to model elements via <i>implementsReq</i>. <a href="Requirements.html"><i>See Requirements</i></a></li>
+<li style="margin-bottom: 12px"><span style="color:red; font-weight: bold">req:</span> <span style="background-color:lime">[top]</span> Defines a requirement with an identifier and an optional language tag (<i>plain</i> text, <i>userStory</i>, <i>useCase</i>, <i>ears</i>, <i>acceptance</i>, <i>spreadsheet</i>, or <i>quality</i>). Requirements can then be attached to model elements via <i>implementsReq</i>. <a href="Requirements.html"><i>See Requirements</i></a></li>
 
 <!--MIXSET FEATURE TO BE DOCUMENTED BEFORE UNCOMMENTING
 <li style="margin-bottom: 12px"><span style="color:red; font-weight: bold">require:</span> <span style="background-color:aqua">[class]</span> Create a dependency on another mixset.</li>
@@ -381,6 +381,8 @@ noreferences
 <li style="margin-bottom: 12px"><span style="color:red; font-weight: bold">singleton:</span> <span style="background-color:aqua">[class]</span> Marks a class as a singleton class, which can only have one instance. <a href="SingletonPattern.html"><i>See singleton pattern</i></a></li>
 
 <li style="margin-bottom: 12px"><span style="color:red; font-weight: bold">sorted:</span> <span style="background-color:aqua">[class]</span> Specifies that elements of an association will be sorted according to an attribute. <a href="SortedAssociations.html"><i>See Sorted Associations</i></a></li>
+
+<li style="margin-bottom: 12px"><span style="color:red; font-weight: bold">spreadsheet:</span> Requirement language tag (used inside a <i>req</i> definition) for a spreadsheet whose sheets and columns describe part of the system. The body is the http or https URL of the spreadsheet. <a href="Requirements.html"><i>See Requirements</i></a></li>
 
 <!--COMMENTED OUT while waiting for the state constraints to be documented
 <li style="margin-bottom: 12px"><span style="color:red; font-weight: bold">state:</span> <span style="background-color:yellow">[state machine]</span> Defines a new state, which the state machine can transition to and from. <a href="StandaloneStateMachines.html"><i>See Standalone State Machines</i></a></li>

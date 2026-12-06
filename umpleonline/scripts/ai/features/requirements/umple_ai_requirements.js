@@ -208,9 +208,17 @@ const AiRequirements = {
         await RequirementsPromptBuilder.preloadGuidance(genType);
       }
 
+      // The AI is given what each spreadsheet requirement's spreadsheet holds (issue #2578)
+      if (selectedReqs.some(r => r.language === "spreadsheet")) {
+        RequirementsDialog.setStatusMessage(statusDiv, "LLM", "Reading spreadsheets...");
+        selectedReqs = await RequirementsSpreadsheet.attachContents(selectedReqs,
+          line => RequirementsDialog.appendRequirementsOutput(line, dialog));
+        dialog.generationContext.selectedReqs = selectedReqs;
+      }
+
       const generation = mode === "replace"
         ? RequirementsPromptBuilder.buildUpdate({
-          requirement: action.requirement,
+          requirement: selectedReqs[0],
           previousText: action.previous?.text,
           generationType: genType,
           modelText,
