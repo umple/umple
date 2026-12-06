@@ -59,6 +59,10 @@ can be run locally on your machine by using a Docker image. <a href="https://hub
 
 
 
+<li><b style="background-color: #A7593D; padding: 2px; color: white">AI tools</b> AI tools such as Claude Code, Cursor and VS Code can work with Umple. <a href="UmpleAISkills.html">Umple AI skills</a> teach an AI agent how to write Umple, and <a href="UmpleMCPServer.html">the Umple MCP server</a> lets it check the Umple models it writes. Both are in beta.</li>
+
+<br />&nbsp;<br />
+
 <li><b style="background-color: #A7593D; padding: 2px; color: white">Command-line based compiler</b> You can use Umple from the 
 command line. The following are some ways to install it:
 
