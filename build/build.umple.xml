@@ -437,6 +437,7 @@
       <fileset file="${scriptPath}/ai/features/requirements/umple_ai_requirements-prompt_builder.js"/>
       <fileset file="${scriptPath}/ai/features/requirements/umple_ai_requirements_dialog.js"/>
       <fileset file="${scriptPath}/ai/features/requirements/umple_ai_requirements_self_correction.js"/>
+      <fileset file="${scriptPath}/ai/features/requirements/umple_ai_requirements_spreadsheet.js"/>
       <fileset file="${scriptPath}/ai/features/requirements/umple_ai_requirements.js"/>
       <fileset dir="${scriptPath}/ai/features" includes="**/*.js" excludes="settings/*.js,requirements/*.js"/>
       <fileset file="${scriptPath}/structureDiagram.js"/>

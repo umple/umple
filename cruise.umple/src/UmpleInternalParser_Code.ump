@@ -453,6 +453,13 @@ class UmpleInternalParser
           setFailedPosition(req.getReqToken(0).getPosition(), 401, req.getAcceptanceFor());
         }
       }
+
+      // A spreadsheet requirement holds only the http or https URL of the spreadsheet
+      if ("spreadsheet".equals(req.getLanguage()) && req.hasReqToken()
+          && (req.getStatement() == null || !req.getStatement().trim().matches("https?://\\S+")))
+      {
+        setFailedPosition(req.getReqToken(0).getPosition(), 412, req.getIdentifier());
+      }
     }
   }
   private void postTokenAnalysis()

@@ -208,9 +208,17 @@ const AiRequirements = {
         await RequirementsPromptBuilder.preloadGuidance(genType);
       }
 
+      // The AI is given what each spreadsheet requirement's spreadsheet holds (issue #2578)
+      if (selectedReqs.some(r => r.language === "spreadsheet")) {
+        RequirementsDialog.setStatusMessage(statusDiv, "LLM", "Reading spreadsheets...");
+        selectedReqs = await RequirementsSpreadsheet.attachContents(selectedReqs,
+          line => RequirementsDialog.appendRequirementsOutput(line, dialog));
+        dialog.generationContext.selectedReqs = selectedReqs;
+      }
+
       const generation = mode === "replace"
         ? RequirementsPromptBuilder.buildUpdate({
-          requirement: action.requirement,
+          requirement: selectedReqs[0],
           previousText: action.previous?.text,
           generationType: genType,
           modelText,
@@ -351,7 +359,7 @@ const AiRequirements = {
         return;
       }
       console.error("Error generating code:", error);
-      RequirementsDialog.setStatusMessage(statusDiv, "Error", `Error: ${error.message}`, "#DD0033");
+      RequirementsDialog.setStatusMessage(statusDiv, "Error", error.message, "#DD0033");
     } finally {
       btnGenerate.classList.remove("disabled");
       btnGenerate.textContent = "Generate";
@@ -413,7 +421,7 @@ const AiRequirements = {
       }
     } catch (error) {
       console.error("Error stopping generation:", error);
-      RequirementsDialog.setStatusMessage(statusDiv, "Error", `Error stopping: ${error.message}`, "#DD0033");
+      RequirementsDialog.setStatusMessage(statusDiv, "Error", `Could not stop: ${error.message}`, "#DD0033");
     } finally {
       btnGenerate.classList.remove("disabled");
       btnGenerate.textContent = "Generate";
