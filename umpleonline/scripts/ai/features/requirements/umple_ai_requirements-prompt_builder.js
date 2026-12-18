@@ -112,9 +112,11 @@ const RequirementsPromptBuilder = (() => {
     await Promise.all(keys.map(k => ensureGuidanceLoaded(k)));
   }
 
+  // A spreadsheet requirement is followed by the summary of the spreadsheet it points to (issue #2578)
   function formatRequirements(requirements) {
     return (requirements || [])
-      .map(r => `Requirement ${r.id}${r.language ? ` (${r.language})` : ""}:\n${(r.text || "").trim()}`)
+      .map(r => `Requirement ${r.id}${r.language ? ` (${r.language})` : ""}:\n${(r.text || "").trim()}`
+        + (r.contents ? `\nContents of the spreadsheet:\n${r.contents}` : ""))
       .join("\n\n");
   }
 

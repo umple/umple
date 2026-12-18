@@ -72,6 +72,10 @@ noreferences
 @@source manualexamples/ReqAcceptance.ump
 @@endexample
 
+@@example @@caption A spreadsheet requirement and a model generated from the sheets of the spreadsheet @@endcaption
+@@source manualexamples/ReqSpreadsheet.ump
+@@endexample
+
 @@example @@caption Quality requirement with named quality classes @@endcaption
 @@source manualexamples/ReqQuality.ump
 @@endexample

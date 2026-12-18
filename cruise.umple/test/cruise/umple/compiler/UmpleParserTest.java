@@ -3600,6 +3600,31 @@ public void braceMismatch_filenameUsesBasename() {
   {
     assertNoWarningsParse("459_ReqNormalStillWorksAfterAcceptance.ump");
   }
+  //Issue 2578 (spreadsheet requirements)
+  @Test
+  public void ReqSpreadsheet()
+  {
+    assertNoWarningsParse("459_ReqSpreadsheet.ump");
+    Requirement req = model.getAllRequirements().get("Budget");
+    Assert.assertEquals("spreadsheet", req.getLanguage());
+    Assert.assertEquals("https://docs.google.com/spreadsheets/d/1AbC/edit", req.getStatement());
+  }
+  //Issue 2578 (spreadsheet requirements)
+  @Test
+  public void ReqSpreadsheetNotUrl412()
+  {
+    parseWarnings("459_ReqSpreadsheetNotUrl412.ump");
+    // Budget has no URL and Inventory has two; Prices is valid
+    Assert.assertEquals(2, parser.getParseResult().numberOfErrorMessages());
+    String messages = "";
+    for (int i = 0; i < 2; i++)
+    {
+      Assert.assertEquals(412, parser.getParseResult().getErrorMessage(i).getErrorType().getErrorCode());
+      messages += parser.getParseResult().getErrorMessage(i).getFormattedMessage();
+    }
+    Assert.assertTrue(messages.contains("Budget") && messages.contains("Inventory"));
+    Assert.assertFalse(messages.contains("Prices"));
+  }
   @Test
   public void associationName()
   {

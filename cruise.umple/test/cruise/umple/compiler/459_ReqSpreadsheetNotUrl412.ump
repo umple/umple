@@ -1,0 +1,12 @@
+req Budget spreadsheet {
+  The budget spreadsheet on the shared drive
+}
+
+req Inventory spreadsheet {
+  https://example.com/inventory.xlsx
+  https://example.com/prices.xlsx
+}
+
+req Prices spreadsheet {
+  https://example.com/prices.xlsx
+}
